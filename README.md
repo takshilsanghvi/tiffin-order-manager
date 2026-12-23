@@ -1,73 +1,97 @@
-# React + TypeScript + Vite
+# Tiffin Order Manager
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+**A meal-ordering and delivery dashboard for a neighborhood tiffin service.**
 
-Currently, two official plugins are available:
+Customers choose meals, dietary preferences and delivery details. Operators manage the daily menu, track orders across Jersey City and New York City, record payments and prepare delivery routes.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+Built with **React · TypeScript · Vite · Firebase Authentication · Cloud Firestore**.
 
-## React Compiler
+## The problem
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+A small meal service needs to keep customer requests, menu changes, delivery stops and outstanding payments organized. This prototype brings those workflows into one application with live Firestore updates.
 
-## Expanding the ESLint configuration
+## What I built
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+| Customer workflow | Operator workflow |
+| --- | --- |
+| View the daily menu and prices | Edit menu items, prices and menu image |
+| Choose full tiffin or single-sabzi meals | View current orders and order history |
+| Select Regular, Jain or Swaminarayan preferences | Group pending deliveries by delivery zone |
+| Add quantities and customization requests | Open delivery routes in Google Maps |
+| Save delivery details in the browser | Mark deliveries and open WhatsApp or SMS messages |
+| Submit orders and view outstanding balances | Record received payments and export order data as CSV |
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+Payment status is maintained as an operational record. Customer payments are settled outside the app.
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+## Architecture
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```mermaid
+flowchart LR
+    Customer[Customer view] --> React[React and TypeScript app]
+    Operator[Operator view] --> React
+    React --> Auth[Firebase anonymous sign-in]
+    React <--> Store[Firestore menus and orders]
+    React --> Browser[Saved customer details in localStorage]
+    React --> Maps[Google Maps route links]
+    React --> Messages[WhatsApp and SMS links]
+    React --> CSV[CSV export]
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Firestore snapshot listeners refresh menus and orders when records change. Batched writes update outstanding payment records together.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Run locally
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+Use a current Node.js LTS release and a separate Firebase development project containing synthetic customer data.
+
+```sh
+git clone https://github.com/takshilsanghvi/tiffin-order-manager.git
+cd tiffin-order-manager
+npm install
 ```
+
+Before running the app:
+
+1. Register a Firebase web application in your own development project.
+2. Replace `firebaseConfig` near the top of `src/App.tsx` with that project's web configuration.
+3. Enable anonymous sign-in and create a Firestore database.
+4. Configure Firestore security rules for your development environment. The repository currently contains the client application, and the deployed rules require separate setup and review.
+
+```sh
+npm run dev
+```
+
+Open the local URL printed by Vite. The menu view provides initial sample values when the daily-menu document is absent.
+
+To produce and inspect a build:
+
+```sh
+npm run build
+npm run preview
+```
+
+## Data model
+
+Records are stored beneath `artifacts/tiffin-service-main/public/data`.
+
+| Record | Contents |
+| --- | --- |
+| `daily_menu/today` | Fixed items, vegetable options, prices, date and image URL |
+| `orders/{id}` | Customer details, zone, meal selections, total, timestamp, delivery status and payment status |
+
+Customer details also persist in the browser's local storage to simplify repeat ordering.
+
+## Explore the code
+
+| File | Responsibility |
+| --- | --- |
+| `src/App.tsx` | Firebase setup, typed data models, customer and operator workflows |
+| `src/main.tsx` | React application entry point |
+| `src/index.css` | Global styling |
+| `index.html` | Page shell and Tailwind CDN loading |
+| `vite.config.ts` | Development and build configuration |
+
+## Project status
+
+This is a functional workflow prototype. The operator screen uses a client-side demonstration PIN and anonymous Firebase sessions. Production access control requires administrator identity and enforced Firestore rules before handling real customer records.
+
+Follow-up engineering work includes moving Firebase configuration into environment variables, splitting the main component into smaller modules, automated workflow tests, build-time styling and stronger input validation. Live Firebase workflows depend on the configured project's rules and services.
