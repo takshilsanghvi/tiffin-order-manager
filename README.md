@@ -47,12 +47,13 @@ Use a current Node.js LTS release and a separate Firebase development project co
 git clone https://github.com/takshilsanghvi/tiffin-order-manager.git
 cd tiffin-order-manager
 npm install
+cp .env.example .env
 ```
 
 Before running the app:
 
 1. Register a Firebase web application in your own development project.
-2. Replace `firebaseConfig` near the top of `src/App.tsx` with that project's web configuration.
+2. Fill the `VITE_FIREBASE_*` entries in your ignored local `.env` with that project's web configuration. Restart Vite after changes.
 3. Enable anonymous sign-in and create a Firestore database.
 4. Configure Firestore security rules for your development environment. The repository currently contains the client application, and the deployed rules require separate setup and review.
 
@@ -94,4 +95,8 @@ Customer details also persist in the browser's local storage to simplify repeat 
 
 This is a functional workflow prototype. The operator screen uses a client-side demonstration PIN and anonymous Firebase sessions. Production access control requires administrator identity and enforced Firestore rules before handling real customer records.
 
-Follow-up engineering work includes moving Firebase configuration into environment variables, splitting the main component into smaller modules, automated workflow tests, build-time styling and stronger input validation. Live Firebase workflows depend on the configured project's rules and services.
+Follow-up engineering work includes splitting the main component into smaller modules, automated workflow tests, build-time styling and stronger input validation. Live Firebase workflows depend on the configured project's rules and services.
+
+## Configuration and access controls
+
+Firebase web configuration is embedded in the browser build. Keep service-account keys and other server credentials outside this frontend. Database access must be enforced by deployed Firestore rules. The operator PIN is a UI demonstration gate and production administrator access requires server-enforced authorization. Review your Google Cloud API key restrictions and Firebase rules before using real records. Earlier commits contain the original Firebase web configuration.

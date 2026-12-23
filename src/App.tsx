@@ -54,13 +54,13 @@ import {
 
 // --- CONFIGURATION START ---
 const firebaseConfig = {
-  apiKey: "AIzaSyDEVCD695BZWOT-WPqsmOZ005iV4ppCZSY",
-  authDomain: "tiffin-7b7a8.firebaseapp.com",
-  projectId: "tiffin-7b7a8",
-  storageBucket: "tiffin-7b7a8.firebasestorage.app",
-  messagingSenderId: "638947501422",
-  appId: "1:638947501422:web:6140a0d7352f767c090d7f",
-  measurementId: "G-BYH1YSYDR8"
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID
 };
 
 // Initialize Firebase
@@ -146,7 +146,7 @@ export default function App() {
           <h3 className="font-bold text-gray-800 mb-2">How to fix this in 1 minute:</h3>
           <ol className="list-decimal pl-5 space-y-2 text-sm text-gray-600">
             <li>Go to <a href="https://console.firebase.google.com/" target="_blank" className="text-blue-600 underline">Firebase Console</a></li>
-            <li>Click on your project (<b>tiffin-7b7a8</b>)</li>
+            <li>Click on your project (<b>{firebaseConfig.projectId}</b>)</li>
             <li>In the left menu, click <b>Build</b> {'>'} <b>Authentication</b></li>
             <li>Click <b>Get Started</b></li>
             <li>Click the <b>Sign-in method</b> tab</li>
